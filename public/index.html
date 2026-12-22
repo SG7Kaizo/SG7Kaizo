@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Barbería</title>
+<style>
+:root{--bg:#fff;--card:#fff;--tx:#1b2438;--mu:#6a6f7d;--ac:#b3202a;--onac:#fff;--navy:#14213d;--gold:#c9a227;--bd:#d9cdb0;--err:#a61b25;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#f3ecdc;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 16px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,#b3202a 0 10px,#fff 10px 20px,#1d4e9e 20px 30px,#fff 30px 40px)}
+header h1{font:700 19px var(--serif);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0;flex:1;text-align:center}
+header button{background:transparent;border:0;color:inherit;font-size:15px;padding:6px 8px;min-width:64px}
+main{max-width:560px;margin:0 auto;padding:16px 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:16px;margin-bottom:14px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--bd)}
+input{width:100%;font-size:17px;padding:13px;border:2px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);margin:4px 0 10px}
+input:focus{outline:0;border-color:var(--gold)}
+label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.btn{display:block;width:100%;font:700 16px var(--serif);letter-spacing:.1em;text-transform:uppercase;padding:14px;border:2px solid var(--ac);border-radius:6px;background:var(--ac);color:var(--onac);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.sec{background:transparent;color:var(--tx);border-color:var(--tx);box-shadow:none;margin-bottom:14px}
+.btn:disabled{opacity:.5}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-left:6px solid var(--ac);border-radius:4px;padding:12px 14px;margin-bottom:8px;font-size:16px}
+.item small,.mu{color:var(--mu)}
+.big{font:700 24px var(--serif);margin:0;text-transform:uppercase;letter-spacing:.04em}
+.last{background:var(--navy);color:#f3ecdc;border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:12px 0;box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 4px rgba(201,162,39,.45)}
+.last b{font:700 24px var(--serif);color:var(--gold)}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--bd)}
+.row:last-child{border:0}
+.card>b{font:700 15px var(--serif);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.err{color:var(--err);margin:6px 0}
+.chk{display:flex;gap:10px;align-items:center;margin:4px 0 14px;font-size:16px;color:var(--tx);text-transform:none;letter-spacing:0}
+.chk input{width:22px;height:22px;margin:0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#f3ecdc;border:1px solid var(--gold);padding:12px 18px;border-radius:6px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" hidden>‹ Volver</button>
+  <h1>✂️ Barbería</h1>
+  <button id="salir" hidden>Salir</button>
+</header>
+<main>
+  <section id="v-login" hidden>
+    <div class="card">
+      <label for="pin">PIN de acceso</label>
+      <input id="pin" type="password" autocomplete="current-password" placeholder="PIN">
+      <div id="login-err" class="err"></div>
+      <button id="login-btn" class="btn">Entrar</button>
+    </div>
+  </section>
+
+  <section id="v-buscar" hidden>
+    <input id="q" type="search" placeholder="Buscar por nombre o teléfono…" autocomplete="off">
+    <div id="resultados"></div>
+    <button id="nuevo-btn" class="btn sec">+ Cliente nuevo</button>
+  </section>
+
+  <section id="v-cliente" hidden>
+    <button class="btn sec volver">‹ Volver al buscador</button>
+    <div class="card">
+      <p class="big" id="c-nombre"></p>
+      <div class="mu" id="c-info"></div>
+      <div class="last" id="c-ultima"></div>
+      <label for="c-fecha">Fecha de la visita</label>
+      <input id="c-fecha" type="date">
+      <button id="visita-btn" class="btn">Registrar visita</button>
+    </div>
+    <div class="card"><b>Historial</b><div id="historial"></div></div>
+    <button class="btn sec volver">‹ Volver al buscador</button>
+  </section>
+
+  <section id="v-nuevo" hidden>
+    <button class="btn sec volver">‹ Volver al buscador</button>
+    <div class="card">
+      <label for="n-nombre">Nombre y apellidos</label>
+      <input id="n-nombre" autocomplete="off" autocapitalize="characters">
+      <label for="n-tel">Teléfono (opcional)</label>
+      <input id="n-tel" type="tel" autocomplete="off">
+      <label class="chk"><input id="n-visita" type="checkbox" checked> Registrar visita de hoy</label>
+      <div id="n-err" class="err"></div>
+      <button id="n-btn" class="btn">Guardar cliente</button>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pin = localStorage.getItem('pin') || '';
+let actual = null;          // id del cliente abierto
+const hoy = () => new Date().toLocaleDateString('en-CA');
+const fmt = iso => iso ? iso.split('-').reverse().join('/') : '—';
+
+function hace(iso) {
+  if (!iso) return '';
+  const d = Math.round((new Date(hoy() + 'T00:00') - new Date(iso + 'T00:00')) / 864e5);
+  if (d <= 0) return 'hoy';
+  if (d === 1) return 'ayer';
+  if (d < 60) return `hace ${d} días`;
+  return `hace ${Math.round(d / 30)} meses`;
+}
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+async function api(path, opt = {}) {
+  const r = await fetch('/api' + path, {
+    method: opt.method || 'GET',
+    headers: { 'x-pin': pin, 'Content-Type': 'application/json' },
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/login') { salir(); throw new Error('Sesión vencida'); }
+  if (!r.ok) { const e = new Error(j.error || 'Error de conexión'); e.data = j; throw e; }
+  return j;
+}
+
+/* ── Navegación ── */
+function ver(nombre) {
+  for (const id of ['login', 'buscar', 'cliente', 'nuevo']) $('#v-' + id).hidden = id !== nombre;
+  $('#back').hidden = nombre === 'buscar' || nombre === 'login';
+  $('#salir').hidden = nombre === 'login';
+  window.scrollTo(0, 0);
+}
+function salir() { pin = ''; localStorage.removeItem('pin'); ver('login'); }
+$('#salir').onclick = salir;
+const volver = () => { ver('buscar'); buscar(); };
+$('#back').onclick = volver;
+document.querySelectorAll('.volver').forEach(b => b.onclick = volver);
+
+/* ── Login ── */
+async function entrar() {
+  pin = $('#pin').value.trim();
+  $('#login-err').textContent = '';
+  try { await api('/login', { method: 'POST' }); localStorage.setItem('pin', pin); $('#pin').value = ''; ver('buscar'); $('#q').focus(); }
+  catch (e) { $('#login-err').textContent = e.message; pin = ''; }
+}
+$('#login-btn').onclick = entrar;
+$('#pin').onkeydown = e => { if (e.key === 'Enter') entrar(); };
+
+/* ── Buscar ── */
+let timer;
+$('#q').oninput = () => { clearTimeout(timer); timer = setTimeout(buscar, 300); };
+async function buscar() {
+  const q = $('#q').value.trim(), box = $('#resultados');
+  if (q.length < 2) { box.innerHTML = '<p class="mu">Escribe al menos 2 letras para buscar.</p>'; return; }
+  box.innerHTML = '<p class="mu">Buscando…</p>';
+  try {
+    const { clientes, total } = await api('/clientes?q=' + encodeURIComponent(q));
+    if (q !== $('#q').value.trim()) return;      // llegó tarde, ya escribió otra cosa
+    if (!clientes.length) { box.innerHTML = '<p class="mu">No se encontró ningún cliente.</p>'; return; }
+    box.innerHTML = clientes.map(c => `<button class="item" data-id="${esc(c.id)}">
+      <span><b>${esc(c.nombre)}</b><br><small>${c.ultimaVisita ? 'Última: ' + fmt(c.ultimaVisita) + ' · ' + hace(c.ultimaVisita) : 'Sin visitas'}</small></span>
+      <small>${c.totalVisitas} vis.</small></button>`).join('') +
+      (total > clientes.length ? `<p class="mu">Mostrando ${clientes.length} de ${total}. Escribe más para afinar.</p>` : '');
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$('#resultados').onclick = e => { const b = e.target.closest('.item'); if (b) abrir(b.dataset.id); };
+
+/* ── Cliente e historial ── */
+async function abrir(id) {
+  try {
+    const { cliente: c, visitas } = await api('/clientes/' + encodeURIComponent(id));
+    actual = c.id;
+    $('#c-nombre').textContent = c.nombre;
+    $('#c-info').textContent = `${c.id} · ${c.telefono || 'sin teléfono'} · cliente desde ${fmt(c.fechaRegistro)}`;
+    $('#c-ultima').innerHTML = c.ultimaVisita
+      ? `Última visita<br><b>${fmt(c.ultimaVisita)}</b> · ${hace(c.ultimaVisita)}<br><small>${c.totalVisitas} ${c.totalVisitas === 1 ? 'visita' : 'visitas'} en total</small>`
+      : 'Aún no tiene visitas registradas';
+    $('#c-fecha').value = hoy(); $('#c-fecha').max = hoy();
+    $('#historial').innerHTML = visitas.length
+      ? visitas.map(v => `<div class="row"><span>${fmt(v.fecha)}</span><span class="mu">${esc(v.servicio)}${v.monto ? ' · ' + v.monto : ''}</span></div>`).join('')
+      : '<p class="mu">Sin visitas.</p>';
+    ver('cliente');
+  } catch (e) { toast(e.message); }
+}
+
+async function registrarVisita(force = false) {
+  const btn = $('#visita-btn'); btn.disabled = true;
+  try {
+    await api(`/clientes/${encodeURIComponent(actual)}/visitas`, { method: 'POST', body: { fecha: $('#c-fecha').value || hoy(), force } });
+    toast('Visita registrada ✔');
+    await abrir(actual);
+  } catch (e) {
+    if (e.data?.codigo === 'VISITA_DUPLICADA' && confirm('Ya hay una visita en esa fecha. ¿Registrar otra igual?')) return registrarVisita(true);
+    if (e.data?.codigo !== 'VISITA_DUPLICADA') toast(e.message);
+  } finally { btn.disabled = false; }
+}
+$('#visita-btn').onclick = () => registrarVisita();
+
+/* ── Cliente nuevo ── */
+$('#nuevo-btn').onclick = () => {
+  $('#n-nombre').value = $('#q').value.trim(); $('#n-tel').value = ''; $('#n-visita').checked = true; $('#n-err').textContent = '';
+  ver('nuevo'); $('#n-nombre').focus();
+};
+async function guardarNuevo(force = false) {
+  const btn = $('#n-btn'); btn.disabled = true; $('#n-err').textContent = '';
+  try {
+    const r = await api('/clientes', { method: 'POST', body: { nombre: $('#n-nombre').value, telefono: $('#n-tel').value, registrarVisita: $('#n-visita').checked, force } });
+    if (r.visita) {                       // ya quedó con su visita de hoy: volver al buscador
+      toast('Cliente y visita de hoy registrados ✔');
+      $('#q').value = ''; ver('buscar'); buscar(); $('#q').focus();
+    } else {                              // sin visita: abrir la ficha para registrarla después
+      toast('Cliente registrado ✔');
+      await abrir(r.cliente.id);
+    }
+  } catch (e) {
+    if (e.data?.codigo === 'CLIENTE_EXISTE') {
+      if (confirm(`Ya existe "${e.data.existente.nombre}".\n\nAceptar = abrir ese cliente.\nCancelar = seguir editando.`)) return abrir(e.data.existente.id);
+      if (confirm('¿Es otra persona con el mismo nombre? Aceptar = crearlo de todos modos.')) return guardarNuevo(true);
+    } else $('#n-err').textContent = e.message;
+  } finally { btn.disabled = false; }
+}
+$('#n-btn').onclick = () => guardarNuevo();
+
+/* ── Inicio ── */
+(async () => {
+  if (!pin) return ver('login');
+  try { await api('/login', { method: 'POST' }); ver('buscar'); buscar(); } catch { ver('login'); }
+})();
+</script>
+</body>
+</html>
